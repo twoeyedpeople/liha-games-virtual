@@ -207,7 +207,7 @@ function hideVirtualKeyboard({ blurInput = false } = {}) {
   virtualKeyboardEl.setAttribute("aria-hidden", "true");
   renderVirtualKeyboard();
   if (blurInput) {
-    companyNameInput.blur();
+    companyNameInput?.blur();
   }
 }
 
@@ -404,15 +404,19 @@ function resetFormFields() {
 }
 
 document.getElementById("intro-get-started").addEventListener("click", () => {
-  const value = companyNameInput.value.trim();
-  if (!value) {
+  // Company name capture removed from the virtual site (no customer data collected).
+  // The field only exists on pages that still include it (e.g. the event version).
+  const value = companyNameInput ? companyNameInput.value.trim() : "";
+  if (companyNameInput && !value) {
     welcomeError.textContent = "Company Name is required.";
     return;
   }
 
   companyName = value;
   welcomeError.textContent = "";
-  companyTitle.textContent = `${companyName}: Select as many focus actions as needed, then generate your result.`;
+  if (companyName) {
+    companyTitle.textContent = `${companyName}: Select as many focus actions as needed, then generate your result.`;
+  }
   setIntroStage("form");
 });
 
@@ -444,7 +448,7 @@ if (virtualKeyboardCloseBtn) {
 document.addEventListener("pointerdown", (event) => {
   if (!keyboardOpen || activeIntroStage !== "welcome" || !virtualKeyboardEl) return;
   const target = event.target;
-  const tappedInput = target === companyNameInput || companyNameInput.contains(target);
+  const tappedInput = !!companyNameInput && (target === companyNameInput || companyNameInput.contains(target));
   const tappedKeyboard = virtualKeyboardEl.contains(target);
   if (!tappedInput && !tappedKeyboard) {
     hideVirtualKeyboard({ blurInput: true });
@@ -571,8 +575,10 @@ async function initIntro() {
   renderVirtualKeyboard();
   renderPipeline();
   if (PREVIEW.enabled) {
-    companyNameInput.value = "INVNT Agency";
-    companyTitle.textContent = "INVNT Agency: Select as many focus actions as needed, then generate your result.";
+    if (companyNameInput) {
+      companyNameInput.value = "INVNT Agency";
+      companyTitle.textContent = "INVNT Agency: Select as many focus actions as needed, then generate your result.";
+    }
     if (PREVIEW.stage !== "form") {
       selectedTasks.add(taskId("Source the candidate", "Source initial candidates"));
       selectedTasks.add(taskId("Calibrate candidates", "Review cover letters"));
