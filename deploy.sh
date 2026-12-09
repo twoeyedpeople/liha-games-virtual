@@ -54,6 +54,8 @@ rsync -avz --progress --delete \
     --exclude 'tmp' \
     --exclude 'certs' \
     --exclude 'data/game-analytics.json' \
+    --exclude 'public/video' \
+    --exclude '.claude' \
     ./ ${A2_USER}@${A2_HOST}:~/${APP_PATH}/
 
 echo -e "${GREEN}✓ Files uploaded${NC}"
